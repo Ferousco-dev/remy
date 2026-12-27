@@ -266,4 +266,130 @@ void main() {
       expect(banner(tester).phase, BannerPhase.off);
     });
   });
+
+  group('The + sheet', () {
+    Finder inRow(String text) => find.descendant(
+      of: find.byKey(const Key('connectors-row')),
+      matching: find.text(text),
+    );
+    double height(WidgetTester tester) =>
+        tester.getSize(find.byKey(const Key('attach-sheet'))).height;
+
+    Future<void> openConnectors(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('attach-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('connectors-row')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the + button opens Add to chat, and it closes again', (
+      tester,
+    ) async {
+      await start(tester);
+      expect(find.byKey(const Key('attach-sheet')), findsNothing);
+      await tester.tap(find.byKey(const Key('attach-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Add to chat'), findsOneWidget);
+      for (final label in ['Camera', 'Photos', 'Files']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(inRow('3 on'), findsOneWidget);
+      expect(height(tester), 236);
+      expect(
+        find.byKey(const Key('sheet')),
+        findsNothing,
+        reason: 'the model sheet stays shut',
+      );
+
+      await tester.tap(find.byKey(const Key('attach-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('attach-sheet')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('attach-button')));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(195, 120));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('attach-sheet')), findsNothing);
+    });
+
+    testWidgets('switching connectors changes the count on the first page', (
+      tester,
+    ) async {
+      await start(tester);
+      await openConnectors(tester);
+      expect(find.text('Connectors'), findsWidgets);
+      expect(height(tester), 445, reason: 'the sheet grows for the list');
+      expect(find.bySemanticsLabel('Drive, off'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('connector-drive')));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Drive, on'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('connector-gmail')));
+      await tester.tap(find.byKey(const Key('connector-calendar')));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Gmail, off'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('connectors-back')));
+      await tester.pumpAndSettle();
+      expect(inRow('2 on'), findsOneWidget);
+      expect(height(tester), 236, reason: 'and shrinks back');
+    });
+
+    testWidgets('sliding off a connector before letting go changes nothing', (
+      tester,
+    ) async {
+      await start(tester);
+      await openConnectors(tester);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('connector-notion'))),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await gesture.moveBy(const Offset(0, 160));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Notion, off'), findsOneWidget);
+    });
+
+    testWidgets('back leaves Connectors first, and it reopens on Add to chat', (
+      tester,
+    ) async {
+      await start(tester);
+      await openConnectors(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('attach-sheet')), findsOneWidget);
+      expect(height(tester), 236);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('attach-sheet')), findsNothing);
+
+      await openConnectors(tester);
+      await tester.drag(
+        find.byKey(const Key('connectors-header')),
+        const Offset(0, 300),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('attach-sheet')), findsNothing);
+      await tester.tap(find.byKey(const Key('attach-button')));
+      await tester.pumpAndSettle();
+      expect(height(tester), 236);
+      expect(inRow('3 on'), findsOneWidget);
+    });
+
+    testWidgets('large text and reduced motion do not break either page', (
+      tester,
+    ) async {
+      await start(tester, reduceMotion: true);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pump();
+      await openConnectors(tester);
+      expect(height(tester), 445);
+      await tester.ensureVisible(find.byKey(const Key('connector-github')));
+      await tester.tap(find.byKey(const Key('connector-github')));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('GitHub, off'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

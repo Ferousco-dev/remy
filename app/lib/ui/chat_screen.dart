@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'attach_sheet.dart';
 import 'choices.dart';
 import 'icons.dart';
 import 'picker_sheet.dart';
@@ -17,6 +18,8 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _input = TextEditingController();
   bool _sheetOpen = false;
+  bool _attachOpen = false;
+  final Set<String> _connectorsOn = {...connectorsOnAtStart};
   String _modelId = modelChoices.first.id;
   Effort _effort = Effort.standard;
   String _announcement = '';
@@ -32,6 +35,23 @@ class _ChatScreenState extends State<ChatScreen> {
   void _openSheet() {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _sheetOpen = true);
+  }
+
+  void _openAttach() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _attachOpen = true);
+  }
+
+  void _setConnector(String id, bool on) {
+    final name = connectorChoices.firstWhere((c) => c.id == id).name;
+    setState(() {
+      if (on) {
+        _connectorsOn.add(id);
+      } else {
+        _connectorsOn.remove(id);
+      }
+      _announcement = '$name ${on ? 'on' : 'off'}';
+    });
   }
 
   void _pickModel(String id) {
@@ -60,7 +80,7 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             Positioned.fill(
               child: ExcludeSemantics(
-                excluding: _sheetOpen,
+                excluding: _sheetOpen || _attachOpen,
                 child: SafeArea(
                   child: Column(
                     children: [
@@ -84,6 +104,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           input: _input,
                           modelName: _model.name,
                           onOpenModels: _openSheet,
+                          onOpenAttach: _openAttach,
                         ),
                       ),
                     ],
@@ -99,6 +120,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 effort: _effort,
                 onModel: _pickModel,
                 onEffort: _pickEffort,
+              ),
+            ),
+            Positioned.fill(
+              child: AttachSheet(
+                open: _attachOpen,
+                onClose: () => setState(() => _attachOpen = false),
+                connectorsOn: _connectorsOn,
+                onConnector: _setConnector,
               ),
             ),
             Positioned(
@@ -141,11 +170,13 @@ class _Composer extends StatelessWidget {
     required this.input,
     required this.modelName,
     required this.onOpenModels,
+    required this.onOpenAttach,
   });
 
   final TextEditingController input;
   final String modelName;
   final VoidCallback onOpenModels;
+  final VoidCallback onOpenAttach;
 
   @override
   Widget build(BuildContext context) {
@@ -190,16 +221,23 @@ class _Composer extends StatelessWidget {
             const SizedBox(height: 15),
             Row(
               children: [
-                // Attach, voice and send are drawn but not wired up yet.
-                const ExcludeSemantics(
-                  child: _Circle(
-                    size: 30,
-                    border: RemyColors.hairline,
-                    child: RemyIcon(
-                      RemyIcons.add,
-                      size: 16,
-                      color: RemyColors.icon,
-                      stroke: 1.2,
+                Pressable(
+                  key: const Key('attach-button'),
+                  label: 'Add to chat',
+                  radius: BorderRadius.circular(22),
+                  onTap: onOpenAttach,
+                  builder: (context, pressed) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    child: _Circle(
+                      size: 30,
+                      border: RemyColors.hairline,
+                      fill: pressed ? RemyColors.pressed : null,
+                      child: const RemyIcon(
+                        RemyIcons.add,
+                        size: 16,
+                        color: RemyColors.icon,
+                        stroke: 1.2,
+                      ),
                     ),
                   ),
                 ),
@@ -246,6 +284,7 @@ class _Composer extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Voice and send are drawn but not wired up yet.
                 const ExcludeSemantics(
                   child: SizedBox(
                     width: 30,

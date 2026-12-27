@@ -26,6 +26,25 @@ const modelChoices = <ModelChoice>[
   ModelChoice(id: 'openai', name: 'OpenAI', blurb: 'Online, needs your key'),
 ];
 
+class ConnectorChoice {
+  const ConnectorChoice({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+// Stand-in list until the core can talk to real connectors.
+const connectorChoices = <ConnectorChoice>[
+  ConnectorChoice(id: 'calendar', name: 'Calendar'),
+  ConnectorChoice(id: 'gmail', name: 'Gmail'),
+  ConnectorChoice(id: 'drive', name: 'Drive'),
+  ConnectorChoice(id: 'notion', name: 'Notion'),
+  ConnectorChoice(id: 'github', name: 'GitHub'),
+];
+
+/// The connectors that start switched on.
+const connectorsOnAtStart = <String>{'calendar', 'gmail', 'github'};
+
 enum Effort {
   low('Low'),
   medium('Medium'),

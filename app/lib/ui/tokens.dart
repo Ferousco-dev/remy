@@ -26,6 +26,9 @@ abstract final class RemyColors {
   static const shadowButton = Color(0x14000000);
   static const shadowSheet = Color(0x1A000000);
   static const scrimOpacity = 0.29;
+  static const switchOff = Color(0xFFDBD9D6);
+  static const switchKnob = Color(0xFFFFFFFF);
+  static const mark = Color(0xFFECEBE8);
 
   // Overdrive banner.
   static const bannerStart = Color(0xFF1E1436);
@@ -86,6 +89,13 @@ abstract final class RemyText {
     height: 14.6 / 11,
     color: RemyColors.text2,
   );
+  static const mark = TextStyle(
+    fontFamily: family,
+    fontWeight: FontWeight.w700,
+    fontSize: 13,
+    height: 1,
+    color: RemyColors.icon,
+  );
   static const chip = TextStyle(
     fontFamily: family,
     fontWeight: FontWeight.w700,
@@ -101,6 +111,7 @@ abstract final class RemyMotion {
   static const pageSlide = Duration(milliseconds: 320);
   static const reduced = Duration(milliseconds: 120);
   static const labelRelease = Duration(milliseconds: 150);
+  static const switchFlip = Duration(milliseconds: 160);
   static const bannerLabelIn = Duration(milliseconds: 200);
   static const bannerLabelOut = Duration(milliseconds: 150);
 

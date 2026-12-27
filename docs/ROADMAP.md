@@ -10,6 +10,7 @@
 - M0 (part): Flutter app shell, and the bridge from Flutter to the Go core, proven on this Mac. Core cross-compiles for Android (arm64 and x86_64).
 
 - UI (part): chat screen, composer, and the model and effort sheet with the Overdrive banner, from the owner's layout. Shown with stand-in data.
+- UI (part): the + sheet (Camera, Photos, Files, Connectors) and the Connectors list with switches. Shown with stand-in data.
 
 ## Next
 Waiting for the owner's go-ahead because they need downloads:
@@ -25,6 +26,7 @@ No download needed, can be done any time:
 - M7: working out the next run time for repeating schedules.
 
 ## Open questions
+- Which connectors Remy should really offer, and their logos. The list and letter tiles are stand-ins until the MCP layer exists.
 - The effort levels and the model list are only on screen. Decide what effort should mean for a local model, then connect both to the core.
 - The Overdrive mascot is the pixel pan from the owner's reference. A pixel Remy needs the owner's drawing.
 - The banner is a dark purple fade, which the owner's usual rule avoids. It was kept because the owner asked for this animation as shown.

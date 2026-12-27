@@ -153,4 +153,11 @@ void main() {
       );
     },
   );
+
+  test('connectors have unique ids and only real ones start switched on', () {
+    final ids = connectorChoices.map((c) => c.id).toSet();
+    expect(ids.length, connectorChoices.length);
+    expect(ids.containsAll(connectorsOnAtStart), isTrue);
+    expect(connectorChoices.every((c) => c.name.isNotEmpty), isTrue);
+  });
 }
