@@ -27,11 +27,15 @@ class RemyCore {
       _call = library.lookupFunction<_CallNative, _Call>('remy_call'),
       _free = library.lookupFunction<_FreeNative, _Free>('remy_free');
 
-  factory RemyCore.open() => RemyCore(
-    Platform.isAndroid
-        ? DynamicLibrary.open('libremy.so')
-        : DynamicLibrary.process(),
-  );
+  factory RemyCore.open() {
+    if (Platform.isAndroid) return RemyCore(DynamicLibrary.open('libremy.so'));
+    if (Platform.isMacOS) {
+      // The library sits beside the app's other frameworks.
+      final app = File(Platform.resolvedExecutable).parent.parent.path;
+      return RemyCore(DynamicLibrary.open('$app/Frameworks/libremy.dylib'));
+    }
+    return RemyCore(DynamicLibrary.process());
+  }
 
   static const int maxReplyBytes = 16 << 20;
 

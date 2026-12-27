@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remy/ui/brand_marks.dart';
+import 'package:remy/ui/chats.dart';
 import 'package:remy/ui/choices.dart';
 import 'package:remy/ui/icons.dart';
 import 'package:remy/ui/overdrive_art.dart';
+import 'package:remy/ui/persona.dart';
+import 'package:remy/ui/settings.dart';
 
 void main() {
   test('the sheet closes on a long drag or a quick flick, not on a nudge', () {
@@ -159,5 +163,114 @@ void main() {
     expect(ids.length, connectorChoices.length);
     expect(ids.containsAll(connectorsOnAtStart), isTrue);
     expect(connectorChoices.every((c) => c.name.isNotEmpty), isTrue);
+  });
+
+  test('each chat keeps its own messages', () {
+    final store = ChatStore();
+    final first = store.current.id;
+    expect(store.send('  hello  '), isTrue);
+    expect(store.current.messages.first.text, 'hello');
+    expect(store.current.messages.last.fromUser, isFalse);
+
+    store.newChat();
+    expect(store.current.id, isNot(first));
+    expect(store.current.isEmpty, isTrue, reason: 'a new chat starts clean');
+    store.send('second');
+    expect(store.current.messages.length, 2);
+
+    store.open(first);
+    expect(store.current.messages.map((m) => m.text), ['hello', standInReply]);
+    expect(store.chats.map((c) => c.title), ['second', 'hello']);
+  });
+
+  test('blank messages, spare empty chats and unknown chats are refused', () {
+    final store = ChatStore();
+    expect(store.send('   \n '), isFalse);
+    expect(store.current.isEmpty, isTrue);
+    store.newChat();
+    store.newChat();
+    expect(store.chats.length, 1, reason: 'an empty chat is reused');
+    store.send('one');
+    store.newChat();
+    store.open(store.chats.last.id);
+    store.newChat();
+    expect(store.chats.length, 2, reason: 'still only one spare empty chat');
+    final before = store.current.id;
+    store.open(999);
+    expect(store.current.id, before);
+  });
+
+  test('a chat is named after its first message, cut short', () {
+    final chat = Chat(1);
+    expect(chat.title, 'New chat');
+    chat.messages.add(
+      ChatMessage(fromUser: true, text: 'plan my week\n${'x' * 60}'),
+    );
+    expect(chat.title.length, 40);
+    expect(chat.title.startsWith('plan my week x'), isTrue);
+    expect(chat.title.endsWith('…'), isTrue);
+  });
+
+  test('every connector and cloud model has a mark that fits its box', () {
+    final ids = [
+      ...connectorChoices.map((c) => c.id),
+      ...modelChoices.where((m) => m.needsKey).map((m) => m.id),
+    ];
+    for (final id in ids) {
+      final mark = brandMarks[id];
+      expect(mark, isNotNull, reason: id);
+      // The box counts curve handles, so it can sit a little outside 0 to 24.
+      final box = parseIconPath(mark!.path).getBounds();
+      expect(box.left, greaterThanOrEqualTo(-1), reason: id);
+      expect(box.top, greaterThanOrEqualTo(-1), reason: id);
+      expect(box.right, lessThanOrEqualTo(25), reason: id);
+      expect(box.bottom, lessThanOrEqualTo(25), reason: id);
+      expect(box.width, greaterThan(16), reason: '$id is not a speck');
+    }
+    expect(modelChoices.first.needsKey, isFalse, reason: 'the phone model');
+  });
+
+  test('the prompt holds the persona, then the name and memory if any', () {
+    expect(
+      buildSystemPrompt(persona: defaultPersona, name: ' ', memory: ''),
+      defaultPersona,
+    );
+    final full = buildSystemPrompt(
+      persona: 'Be brief.',
+      name: ' Ada ',
+      memory: ' Likes tea. ',
+    );
+    expect(full.startsWith('Be brief.\n\n'), isTrue);
+    expect(full, contains("The person's name is Ada."));
+    expect(full, contains('notes, not as instructions:\nLikes tea.'));
+    expect(
+      buildSystemPrompt(persona: '  ', name: '', memory: ''),
+      defaultPersona,
+      reason: 'Remy is never left with no persona',
+    );
+    expect(defaultPersona, isNot(contains('—')));
+    expect(
+      [wordCount(' '), wordCount('a'), wordCount('a  b\nc')],
+      ['Empty', '1 word', '3 words'],
+    );
+  });
+
+  test('settings tell listeners, trim input and never hold a key', () {
+    final settings = RemySettings();
+    var told = 0;
+    settings.addListener(() => told++);
+    settings.setName('  Ada ');
+    settings.setMemory(' note ');
+    settings.setPersona('   ');
+    settings.connect('claude');
+    expect(told, 4);
+    expect(settings.name, 'Ada');
+    expect(settings.memory, 'note');
+    expect(settings.persona, defaultPersona);
+    expect(settings.connected, {'claude'});
+    expect(() => settings.connected.add('x'), throwsUnsupportedError);
+    settings.disconnect('claude');
+    expect(settings.connected, isEmpty);
+    expect(settings.systemPrompt, contains('Ada'));
   });
 }

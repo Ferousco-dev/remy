@@ -1,0 +1,104 @@
+/// Chats and their messages. Each chat keeps its own messages, so each has
+/// its own context. No Flutter imports, so it tests fast.
+library;
+
+class ChatMessage {
+  const ChatMessage({
+    required this.fromUser,
+    required this.text,
+    this.failed = false,
+  });
+
+  final bool fromUser;
+  final String text;
+
+  /// A reply that is really an error line. It is shown, never sent to a model.
+  final bool failed;
+}
+
+/// What Remy says until a model is connected.
+const standInReply = "I can't answer yet. My model isn't connected.";
+
+class Chat {
+  Chat(this.id);
+
+  final int id;
+  final List<ChatMessage> messages = [];
+
+  /// True while a reply is on its way.
+  bool waiting = false;
+
+  bool get isEmpty => messages.isEmpty;
+
+  /// The first thing the person said, on one line and cut short.
+  String get title {
+    if (isEmpty) return 'New chat';
+    final line = messages.first.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return line.length <= 40 ? line : '${line.substring(0, 39)}…';
+  }
+
+  String get preview =>
+      isEmpty ? 'Nothing yet' : messages.last.text.replaceAll('\n', ' ');
+}
+
+class ChatStore {
+  ChatStore() {
+    _chats.add(Chat(_nextId++));
+    _currentId = _chats.first.id;
+  }
+
+  final List<Chat> _chats = [];
+  int _nextId = 1;
+  late int _currentId;
+
+  /// Newest first.
+  List<Chat> get chats => List.unmodifiable(_chats.reversed);
+
+  Chat get current => _chats.firstWhere((c) => c.id == _currentId);
+
+  /// Adds the message to the current chat only. Returns false for blank text.
+  bool send(String text) {
+    final clean = text.trim();
+    if (clean.isEmpty) return false;
+    current.messages
+      ..add(ChatMessage(fromUser: true, text: clean))
+      ..add(const ChatMessage(fromUser: false, text: standInReply));
+    return true;
+  }
+
+  /// Adds what the person said and marks the chat as waiting for a reply.
+  /// Returns the chat to answer, or null for blank text or a chat already
+  /// waiting.
+  Chat? ask(String text) {
+    final clean = text.trim();
+    final chat = current;
+    if (clean.isEmpty || chat.waiting) return null;
+    chat.messages.add(ChatMessage(fromUser: true, text: clean));
+    chat.waiting = true;
+    return chat;
+  }
+
+  /// Puts the reply in the chat it was asked in, wherever the person is now.
+  void answer(Chat chat, String text, {bool failed = false}) {
+    chat.messages.add(ChatMessage(fromUser: false, text: text, failed: failed));
+    chat.waiting = false;
+  }
+
+  /// Starts a fresh chat. An unused empty chat is reused, so they never pile up.
+  void newChat() {
+    for (final chat in _chats) {
+      if (chat.isEmpty) {
+        _currentId = chat.id;
+        return;
+      }
+    }
+    final chat = Chat(_nextId++);
+    _chats.add(chat);
+    _currentId = chat.id;
+  }
+
+  /// Switches to a chat. An id that does not exist changes nothing.
+  void open(int id) {
+    if (_chats.any((c) => c.id == id)) _currentId = id;
+  }
+}

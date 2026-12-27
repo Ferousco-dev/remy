@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'brand_mark.dart';
 import 'choices.dart';
 import 'icons.dart';
 import 'pressable.dart';
@@ -14,11 +15,15 @@ class AttachSheet extends StatelessWidget {
     required this.onClose,
     required this.connectorsOn,
     required this.onConnector,
+    required this.cloud,
   });
 
   final bool open;
   final VoidCallback onClose;
   final Set<String> connectorsOn;
+
+  /// True when a cloud model is in use. Pictures and files need one.
+  final bool cloud;
 
   /// Called with a connector's id and whether it should now be on.
   final void Function(String id, bool on) onConnector;
@@ -30,7 +35,10 @@ class AttachSheet extends StatelessWidget {
     return RemySheet(
       open: open,
       onClose: onClose,
-      height: 236 + 64 * (scale - 1).clamp(0.0, 2.0),
+      // The note under the tiles wraps at large text, so it needs more room.
+      height:
+          (cloud ? 236 : 262) +
+          (cloud ? 64 : 150) * (scale - 1).clamp(0.0, 2.0),
       secondHeight: 445,
       firstLabel: 'Add to chat',
       secondLabel: 'Connectors',
@@ -53,33 +61,44 @@ class AttachSheet extends StatelessWidget {
       sheet: sheet,
       children: [
         // Camera, photos and files are drawn but not wired up yet.
-        const Row(
+        Row(
           children: [
             Expanded(
               child: _Tile(
-                key: Key('attach-camera'),
+                key: const Key('attach-camera'),
                 icon: RemyIcons.camera,
                 label: 'Camera',
+                enabled: cloud,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Expanded(
               child: _Tile(
-                key: Key('attach-photos'),
+                key: const Key('attach-photos'),
                 icon: RemyIcons.image,
                 label: 'Photos',
+                enabled: cloud,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Expanded(
               child: _Tile(
-                key: Key('attach-files'),
+                key: const Key('attach-files'),
                 icon: RemyIcons.file,
                 label: 'Files',
+                enabled: cloud,
               ),
             ),
           ],
         ),
+        if (!cloud)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              'Pictures and files need Claude, Gemini or OpenAI.',
+              style: RemyText.footnote,
+            ),
+          ),
         const SizedBox(height: 12),
         SheetGroup(
           children: [
@@ -175,34 +194,43 @@ class AttachSheet extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.icon, required this.label});
+  const _Tile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.enabled,
+  });
 
   final RemyIconData icon;
   final String label;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
       radius: BorderRadius.circular(18),
-      onTap: () {},
+      onTap: enabled ? () {} : null,
       builder: (context, pressed) => Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: BoxDecoration(
           color: pressed ? RemyColors.pressed : RemyColors.group,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RemyIcon(icon, size: 22, color: RemyColors.icon, stroke: 1.5),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: RemyText.small,
-            ),
-          ],
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RemyIcon(icon, size: 22, color: RemyColors.icon, stroke: 1.5),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: RemyText.small,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -231,40 +259,12 @@ class _ConnectorRow extends StatelessWidget {
         minHeight: 52,
         vertical: 8,
         children: [
-          ConnectorMark(name: connector.name),
+          BrandMark(id: connector.id, name: connector.name),
           const SizedBox(width: 12),
           Expanded(child: SheetRowLabel(connector.name, pressed: pressed)),
           const SizedBox(width: 8),
           RemySwitch(on: on),
         ],
-      ),
-    );
-  }
-}
-
-/// A connector's badge: its first letter on a plain tile. The one place to
-/// swap in real logos later.
-class ConnectorMark extends StatelessWidget {
-  const ConnectorMark({super.key, required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: RemyColors.mark,
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
-      child: ExcludeSemantics(
-        child: Text(
-          name.substring(0, 1).toUpperCase(),
-          textScaler: TextScaler.noScaling,
-          style: RemyText.mark,
-        ),
       ),
     );
   }

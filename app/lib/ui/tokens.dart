@@ -26,6 +26,11 @@ abstract final class RemyColors {
   static const shadowButton = Color(0x14000000);
   static const shadowSheet = Color(0x1A000000);
   static const scrimOpacity = 0.29;
+  static const bubbleUser = Color(0xFF8B4A1E);
+  static const onBubbleUser = Color(0xFFFFFFFF);
+  static const bubbleRemy = Color(0xFFEFEFEC);
+  static const onBrand = Color(0xFFFFFFFF);
+  static const field = Color(0xFFF0F0EE);
   static const switchOff = Color(0xFFDBD9D6);
   static const switchKnob = Color(0xFFFFFFFF);
   static const mark = Color(0xFFECEBE8);
@@ -89,6 +94,13 @@ abstract final class RemyText {
     height: 14.6 / 11,
     color: RemyColors.text2,
   );
+  static const section = TextStyle(
+    fontFamily: family,
+    fontWeight: FontWeight.w700,
+    fontSize: 12,
+    height: 16 / 12,
+    color: RemyColors.text2,
+  );
   static const mark = TextStyle(
     fontFamily: family,
     fontWeight: FontWeight.w700,
@@ -111,6 +123,8 @@ abstract final class RemyMotion {
   static const pageSlide = Duration(milliseconds: 320);
   static const reduced = Duration(milliseconds: 120);
   static const labelRelease = Duration(milliseconds: 150);
+  static const heroMove = Duration(milliseconds: 420);
+  static const expand = Duration(milliseconds: 220);
   static const switchFlip = Duration(milliseconds: 160);
   static const bannerLabelIn = Duration(milliseconds: 200);
   static const bannerLabelOut = Duration(milliseconds: 150);

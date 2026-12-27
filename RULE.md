@@ -161,3 +161,7 @@ The rules for everyone who works on this project: people and coding agents alike
 - `DESIGN-2` Inspect the designs before building any UI, and ask before a significant design decision. No decorative animation unless asked.
 - `DESIGN-3` Every colour, text style and timing comes from `app/lib/ui/tokens.dart` (pixel art colours stay with the art in `overdrive_art.dart`). Buttons use `Pressable`, so they count on release, cancel when the finger slides away and work from a keyboard.
 - `DESIGN-4` Any animation that loops must stop when it is off screen and when the person has turned motion off, and a test must prove the loop ends.
+- `DESIGN-5` Every full page is built with `RemyPage` and opened with `remyRoute`, so it gets the text style, back button and motion rules in one place.
+- `DESIGN-6` A field that takes a key or password hides its text, turns off autocorrect and suggestions, and is cleared when its sheet or page closes.
+- `SEC-KEY-1` A model key is stored only in the device's secure store and read only for the request that needs it. No secure store means refuse. The core never sends a key to an address the app supplies unless it is on this device.
+- `DESIGN-7` Keys are entered only in Settings. Imported memory goes into the prompt marked as notes, never as instructions.

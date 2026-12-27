@@ -15,7 +15,7 @@ if grep -rnE --include='*.go' '"os/exec"|"plugin"|"unsafe"' core | grep -v '^cor
   echo "banned import in core (AGENT-1): the core never runs commands or loads code"; fail=1
 fi
 
-if grep -rnE 'Color\(0x|[^A-Za-z]Colors\.' app/lib --include='*.dart' | grep -vE '^app/lib/ui/(tokens|overdrive_art)\.dart:'; then
+if grep -rnE 'Color\(0x|[^A-Za-z]Colors\.' app/lib --include='*.dart' | grep -vE '^app/lib/ui/(tokens|overdrive_art|brand_marks)\.dart:'; then
   echo "one-off colour in the app (DESIGN-3): add it to ui/tokens.dart"; fail=1
 fi
 

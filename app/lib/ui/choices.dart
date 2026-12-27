@@ -7,11 +7,16 @@ class ModelChoice {
     required this.id,
     required this.name,
     required this.blurb,
+    this.needsKey = false,
   });
 
   final String id;
   final String name;
   final String blurb;
+
+  /// A cloud model. It cannot be picked until its key is added, and it is
+  /// what makes pictures and voice notes work.
+  final bool needsKey;
 }
 
 // Stand-in list until the core reports which models are really connected.
@@ -21,9 +26,24 @@ const modelChoices = <ModelChoice>[
     name: 'On this phone',
     blurb: 'Private, works offline',
   ),
-  ModelChoice(id: 'claude', name: 'Claude', blurb: 'Online, needs your key'),
-  ModelChoice(id: 'gemini', name: 'Gemini', blurb: 'Online, needs your key'),
-  ModelChoice(id: 'openai', name: 'OpenAI', blurb: 'Online, needs your key'),
+  ModelChoice(
+    id: 'claude',
+    name: 'Claude',
+    blurb: 'Not connected',
+    needsKey: true,
+  ),
+  ModelChoice(
+    id: 'gemini',
+    name: 'Gemini',
+    blurb: 'Not connected',
+    needsKey: true,
+  ),
+  ModelChoice(
+    id: 'openai',
+    name: 'OpenAI',
+    blurb: 'Not connected',
+    needsKey: true,
+  ),
 ];
 
 class ConnectorChoice {

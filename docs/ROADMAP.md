@@ -11,6 +11,10 @@
 
 - UI (part): chat screen, composer, and the model and effort sheet with the Overdrive banner, from the owner's layout. Shown with stand-in data.
 - UI (part): the + sheet (Camera, Photos, Files, Connectors) and the Connectors list with switches. Shown with stand-in data.
+- UI (part): chats with sending, new chat and a chat list; Remy moves into a header after the first message; Remy's profile page. Replies are a stand-in and nothing is saved.
+- UI (part): real logos on connectors and cloud models; a key row that expands inside Claude, Gemini and OpenAI; pictures and voice shown as cloud-only. Keys are not stored yet.
+- UI (part): Settings page (name, cloud model keys, persona, memory import by paste) and the system prompt builder. Name, persona and memory are in memory only.
+- Claude chat wired end to end on the Mac build: app, background isolate, core `chat.send`, keychain for the key. Not yet tried with a real key. Still to do: keychain on iPhone and Keystore on Android, streaming, effort, Gemini and OpenAI through the same call, saving chats.
 
 ## Next
 Waiting for the owner's go-ahead because they need downloads:
@@ -26,6 +30,13 @@ No download needed, can be done any time:
 - M7: working out the next run time for repeating schedules.
 
 ## Open questions
+- Settings and memory need saving on the phone (SQLite decision) and the prompt needs passing to the core with each chat.
+- Import from another AI is paste only. File import (ChatGPT or Claude export) is not built.
+- Keys: the key row is only the look. Next is storing the key in the phone's secure store (Keychain, Keystore) and passing it to the core without it ever reaching the model or a log.
+- Pictures and voice notes: sent to the connected cloud model only. No video (owner's decision, 2026-12-27). Image generation depends on the provider.
+- Logos are trademarks of their owners. Check each brand's rules before the app ships.
+- Chats live in memory only. Saving them needs the SQLite decision (a download).
+- What the profile page should really say, and what automations are. The page shows the current setup and 'No automations yet'.
 - Which connectors Remy should really offer, and their logos. The list and letter tiles are stand-ins until the MCP layer exists.
 - The effort levels and the model list are only on screen. Decide what effort should mean for a local model, then connect both to the core.
 - The Overdrive mascot is the pixel pan from the owner's reference. A pixel Remy needs the owner's drawing.

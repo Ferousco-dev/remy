@@ -26,7 +26,7 @@ Remy runs on your phone first. Your chats and memory stay on the device, a local
 |---|---|---|
 | Agent core | `core/` (Go) | Tools, permissions, the runner, the agent loop and tasks are built and tested with fake models |
 | Cloud connections | `core/provider/` | OpenAI format, Claude and Gemini over plain HTTPS. Not yet tried against the real services |
-| App | `app/` (Flutter) | Chat screen, the model and effort sheet, and the + sheet with connectors, on stand-in data. Talks to the core over FFI |
+| App | `app/` (Flutter) | Chats, Remy's profile, the model and effort sheet, and the + sheet with connectors. Claude answers through the core with your own key on the Mac build; the rest is stand-in data |
 | Local model, memory, MCP | not started | Planned: llama.cpp, SQLite and the official MCP protocol |
 | Edge | `edge/` | Not started. Cloudflare Workers, for outside connections only |
 

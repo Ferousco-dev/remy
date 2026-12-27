@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'brand_mark.dart';
+
 import 'choices.dart';
 import 'icons.dart';
 import 'overdrive_banner.dart';
@@ -17,6 +19,8 @@ class PickerSheet extends StatefulWidget {
     required this.effort,
     required this.onModel,
     required this.onEffort,
+    required this.connected,
+    required this.onSetup,
   });
 
   final bool open;
@@ -26,12 +30,27 @@ class PickerSheet extends StatefulWidget {
   final ValueChanged<String> onModel;
   final ValueChanged<Effort> onEffort;
 
+  /// Ids of the cloud models whose key has been added.
+  final Set<String> connected;
+
+  /// Called when a cloud model with no key is tapped.
+  final ValueChanged<String> onSetup;
+
   @override
   State<PickerSheet> createState() => _PickerSheetState();
 }
 
 class _PickerSheetState extends State<PickerSheet> {
   bool _onEffort = false;
+
+  void _tapModel(ModelChoice model) {
+    if (model.needsKey && !widget.connected.contains(model.id)) {
+      // Keys are added in Settings, never in this sheet.
+      widget.onSetup(model.id);
+      return;
+    }
+    widget.onModel(model.id);
+  }
 
   /// True when the Overdrive banner should appear already playing. It only
   /// animates in when Overdrive is picked while the effort page is showing.
@@ -77,7 +96,8 @@ class _PickerSheetState extends State<PickerSheet> {
                 key: Key('model-${model.id}'),
                 model: model,
                 selected: model.id == widget.modelId,
-                onTap: () => widget.onModel(model.id),
+                connected: widget.connected.contains(model.id),
+                onTap: () => _tapModel(model),
               ),
           ],
         ),
@@ -265,16 +285,20 @@ class _ModelRow extends StatelessWidget {
     super.key,
     required this.model,
     required this.selected,
+    required this.connected,
     required this.onTap,
   });
 
   final ModelChoice model;
   final bool selected;
+  final bool connected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final locked = model.needsKey && !connected;
     return Pressable(
+      key: Key('model-row-${model.id}'),
       selected: selected,
       radius: BorderRadius.circular(20),
       onTap: onTap,
@@ -282,13 +306,20 @@ class _ModelRow extends StatelessWidget {
         minHeight: 61,
         vertical: 10,
         children: [
+          if (model.needsKey) ...[
+            BrandMark(id: model.id, name: model.name),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SheetRowLabel(model.name, pressed: pressed),
                 const SizedBox(height: 2),
-                Text(model.blurb, style: RemyText.blurb),
+                Text(
+                  model.needsKey && connected ? 'Connected' : model.blurb,
+                  style: RemyText.blurb,
+                ),
               ],
             ),
           ),
@@ -298,6 +329,11 @@ class _ModelRow extends StatelessWidget {
               size: 18,
               color: RemyColors.check,
               stroke: 1.8,
+            )
+          else if (locked)
+            Text(
+              'Set up',
+              style: RemyText.small.copyWith(color: RemyColors.text2),
             ),
         ],
       ),

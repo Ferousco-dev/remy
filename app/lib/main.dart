@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'core/engine.dart';
+import 'core/key_vault.dart';
+import 'core/replies.dart';
 import 'ui/chat_screen.dart';
 import 'ui/tokens.dart';
 
-void main() => runApp(const RemyApp());
+void main() => runApp(RemyApp(replies: createReplies(), vault: createVault()));
 
 class RemyApp extends StatelessWidget {
-  const RemyApp({super.key});
+  const RemyApp({super.key, this.replies, this.vault});
+
+  /// The real reply source and key store. Tests leave them out.
+  final ReplySource? replies;
+  final KeyVault? vault;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,7 @@ class RemyApp extends StatelessWidget {
           selectionHandleColor: RemyColors.brand,
         ),
       ),
-      home: const ChatScreen(),
+      home: ChatScreen(replies: replies, vault: vault),
     );
   }
 }
