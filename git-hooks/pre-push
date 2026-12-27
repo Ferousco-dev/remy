@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+branch=$(git symbolic-ref --short HEAD)
+if [ "$branch" = "main" ]; then echo "Do not push main. Use a branch and a pull request."; exit 1; fi
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh"

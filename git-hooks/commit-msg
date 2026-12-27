@@ -1,0 +1,8 @@
+#!/bin/sh
+first=$(head -n1 "$1")
+if ! echo "$first" | grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|security): .+[^.]$' || [ ${#first} -gt 72 ]; then
+  echo "Commit message must be 'type: what changed', at most 72 characters, no full stop."; exit 1
+fi
+if grep -qiE 'co-authored-by:.*(claude|anthropic|copilot|openai|codex)|generated with' "$1"; then
+  echo "No AI authors or 'Generated with' lines."; exit 1
+fi

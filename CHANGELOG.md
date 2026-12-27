@@ -1,0 +1,13 @@
+# Changelog
+
+## Unreleased
+
+- Started the project: rules, agent notes, roadmap, checks and git hooks.
+- Wrote down the first decisions: OpenClaw is a reference and not a fork, the Go core runs inside the app as a library, the phone's operating system owns scheduling, and Cloudflare only handles what needs a server.
+- Added the first part of the Go core, using only Go's standard library: model messages and a provider interface with a router, tool contracts with input checking, permissions with read and write apart, a runner that every tool call must pass through, the agent loop, and multi-step tasks that can be resumed and cancelled. A real model and a real database are not connected yet.
+- All work now happens on one branch named `remy` (rule `BRANCH-1`).
+- Added the connection for cloud models that use the OpenAI chat format, which covers OpenAI, OpenRouter and custom endpoints. It streams replies, handles tool calls, keeps the key out of the model's view and out of error text, refuses plain http except on this device, and never follows a redirect. It has only been tested against a fake server, not a real provider.
+- Moved the safety rules every cloud connection needs (plain errors, address checks, no redirects, stream reading) into one shared place, so the Anthropic and Gemini connections reuse them.
+- Added connections for Anthropic (Claude) and Google Gemini, written over plain HTTPS with no SDK, by the owner's choice, to avoid large downloads and extra code on the phone. Both stream replies and handle tool calls. Each reply is kept exactly as the provider sent it and sent back unchanged, because both providers reject a conversation whose signed reasoning was altered. Tools only run when a reply finished properly. Neither has been tried against the real service yet.
+- Started the Flutter app as a bare shell for Android and iOS, and connected it to the Go core. The core now builds as a library (about 2.6 MB on Android) with one entry point that takes and returns JSON. Tests on this Mac show Flutter calling the core and getting an answer back. The Android app itself has not been built or run on a phone yet, because its first build needs a download.
+- Built the first real screens from the owner's layout: a chat screen with Remy's picture and a message box, and a bottom sheet for choosing a model and an effort level. The sheet drags down to close, and the effort page slides in from the right. The top level, Overdrive, turns its row into a dark pixel banner where a small pan plays guitar. People who turn off motion get a still frame. None of it is connected to the core yet, and attach, voice and send do nothing.
