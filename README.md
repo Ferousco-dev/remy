@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/remy.jpg" alt="Remy, a small mouse in a brown jumper" width="220">
+  <img src="docs/remy-circle.png" alt="Remy, a small mouse in a brown jumper" width="180">
 </p>
 
 <p align="center">
