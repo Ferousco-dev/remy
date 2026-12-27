@@ -10,4 +10,5 @@ dist/
 *.so
 *.a
 *.xcframework/
-.claude/settings.local.json
+.claude/
+CLAUDE.md
