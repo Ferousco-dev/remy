@@ -2,6 +2,8 @@
 /// its own context. No Flutter imports, so it tests fast.
 library;
 
+import 'dart:convert';
+
 class ChatMessage {
   const ChatMessage({
     required this.fromUser,
@@ -14,6 +16,18 @@ class ChatMessage {
 
   /// A reply that is really an error line. It is shown, never sent to a model.
   final bool failed;
+
+  Map<String, dynamic> toJson() => {
+        'fromUser': fromUser,
+        'text': text,
+        'failed': failed,
+      };
+
+  static ChatMessage fromJson(Map<String, dynamic> json) => ChatMessage(
+        fromUser: json['fromUser'] as bool,
+        text: json['text'] as String,
+        failed: json['failed'] as bool? ?? false,
+      );
 }
 
 /// What Remy says until a model is connected.
@@ -39,6 +53,19 @@ class Chat {
 
   String get preview =>
       isEmpty ? 'Nothing yet' : messages.last.text.replaceAll('\n', ' ');
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'messages': messages.map((m) => m.toJson()).toList(),
+      };
+
+  static Chat fromJson(Map<String, dynamic> json) {
+    final chat = Chat(json['id'] as int);
+    for (final m in (json['messages'] as List)) {
+      chat.messages.add(ChatMessage.fromJson(m as Map<String, dynamic>));
+    }
+    return chat;
+  }
 }
 
 class ChatStore {
@@ -100,5 +127,28 @@ class ChatStore {
   /// Switches to a chat. An id that does not exist changes nothing.
   void open(int id) {
     if (_chats.any((c) => c.id == id)) _currentId = id;
+  }
+
+  /// Serializes all chats to JSON for persistence.
+  Map<String, dynamic> toJson() => {
+        'nextId': _nextId,
+        'currentId': _currentId,
+        'chats': _chats.map((c) => c.toJson()).toList(),
+      };
+
+  /// Restores chats from JSON. Returns false if data is invalid.
+  bool fromJson(Map<String, dynamic> json) {
+    try {
+      _nextId = json['nextId'] as int;
+      _currentId = json['currentId'] as int;
+      _chats
+        ..clear()
+        ..addAll(
+          (json['chats'] as List).map((c) => Chat.fromJson(c as Map<String, dynamic>)),
+        );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

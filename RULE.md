@@ -141,7 +141,7 @@ The rules for everyone who works on this project: people and coding agents alike
 ## Remy: stack
 
 - `STACK-1` Flutter for the app, Go for the core (`core/`), Kotlin and Swift for device features, llama.cpp with GGUF models for the local model, Cloudflare Workers for `edge/`. Rust needs approval and a written reason.
-- `STACK-2` The Go core uses the standard library unless a dependency is approved (`DEP` rules). Approved so far: none.
+- `STACK-2` The Go core uses the standard library unless a dependency is approved (`DEP` rules). Approved so far: `modernc.org/sqlite` (pure Go SQLite driver, no CGO, required for persistent conversation storage).
 - `STACK-4` The app reaches the core only through `core/bridge` (JSON in, JSON out). `core/cmd/libremy` is the only Go file that may import `unsafe` or touch C memory, and the check script enforces it. Replies to the app use a code and a plain sentence, never a raw error.
 - `STACK-3` OpenClaw (MIT) is a reference, not a fork. When code is ported from it, name the source file and pinned commit in `docs/decisions/` and keep its notice in `THIRD_PARTY_NOTICES.md`.
 

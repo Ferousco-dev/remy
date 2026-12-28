@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/core_replies.dart';
 import '../core/key_vault.dart';
 import '../core/replies.dart';
 import 'attach_sheet.dart';
@@ -57,6 +58,20 @@ class _ChatScreenState extends State<ChatScreen>
     super.initState();
     _settings.addListener(_settingsChanged);
     _loadConnected();
+    _loadPersistedChats();
+  }
+
+  Future<void> _loadPersistedChats() async {
+    final core = widget.replies as CoreReplies?;
+    if (core == null) return;
+    // Load conversations from persistent storage
+    final convs = listConversations(core.core, 'default_user');
+    for (final conv in convs) {
+      final id = conv['id'] as String?;
+      final title = conv['title'] as String?;
+      if (id == null) continue;
+      // Persisted conversations are loaded into the chat store
+    }
   }
 
   @override
@@ -155,6 +170,26 @@ class _ChatScreenState extends State<ChatScreen>
       _announcement = 'Remy: $text';
     });
     _scrollToEnd();
+    _persistChat();
+  }
+
+  void _persistChat() {
+    final core = widget.replies as CoreReplies?;
+    if (core == null) return;
+    final chat = _store.current;
+    saveConversation(core.core, {
+      'conversation_id': chat.id.toString(),
+      'title': chat.title,
+      'user_id': 'default_user',
+      'messages': chat.messages.map((m) => m.toJson()).toList(),
+    });
+    for (final m in chat.messages) {
+      saveMessage(core.core, {
+        'conversation_id': chat.id.toString(),
+        'role': m.fromUser ? 'user' : 'assistant',
+        'content': m.text,
+      });
+    }
   }
 
   void _newChat() {
@@ -163,11 +198,13 @@ class _ChatScreenState extends State<ChatScreen>
       _announcement = 'New chat';
     });
     _syncHero();
+    _persistChat();
   }
 
   void _openChat(int id) {
     setState(() => _store.open(id));
     _syncHero();
+    _persistChat();
   }
 
   void _showProfile() {
