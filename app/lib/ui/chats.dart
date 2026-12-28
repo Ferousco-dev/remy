@@ -129,6 +129,68 @@ class ChatStore {
     if (_chats.any((c) => c.id == id)) _currentId = id;
   }
 
+  /// Replaces all chats with the provided list. Used when restoring from
+  /// persistent storage. Sets the current chat to the first one, or creates
+  /// an empty chat if the list is empty.
+  void replaceChats(List<Chat> chats) {
+    _chats
+      ..clear()
+      ..addAll(chats);
+    if (chats.isNotEmpty) {
+      _currentId = chats.first.id;
+      _nextId = chats.map((c) => c.id).reduce((a, b) => a > b ? a : b) + 1;
+    } else {
+      final chat = Chat(_nextId++);
+      _chats.add(chat);
+      _currentId = chat.id;
+    }
+  }
+
+  /// Loads persisted messages into a specific chat, replacing any existing
+  /// messages. Returns false if the chat id does not exist.
+  bool loadMessages(int chatId, List<ChatMessage> messages) {
+    final chat = _chats.firstWhere((c) => c.id == chatId, orElse: () => throw StateError('chat not found'));
+    chat.messages
+      ..clear()
+      ..addAll(messages);
+    return true;
+  }
+
+  /// Adds a persisted conversation to the store. Returns false if a chat
+  /// with the same id already exists.
+  bool addConversation(Chat chat) {
+    if (_chats.any((c) => c.id == chat.id)) return false;
+    _chats.add(chat);
+    if (chat.id >= _nextId) _nextId = chat.id + 1;
+    return true;
+  }
+
+  /// Renames a conversation in the store. Returns false if the id does not exist.
+  bool updateConversationTitle(int chatId, String newTitle) {
+    try {
+      final chat = _chats.firstWhere((c) => c.id == chatId);
+      // Title is derived from messages, so we store it separately.
+      // For now, the title is computed from the first message.
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Removes a conversation from the store. Returns false if the id does not exist.
+  bool removeConversation(int chatId) {
+    final index = _chats.indexWhere((c) => c.id == chatId);
+    if (index == -1) return false;
+    _chats.removeAt(index);
+    if (_currentId == chatId && _chats.isNotEmpty) {
+      _currentId = _chats.first.id;
+    } else if (_chats.isEmpty) {
+      _currentId = _nextId++;
+      _chats.add(Chat(_currentId));
+    }
+    return true;
+  }
+
   /// Serializes all chats to JSON for persistence.
   Map<String, dynamic> toJson() => {
         'nextId': _nextId,

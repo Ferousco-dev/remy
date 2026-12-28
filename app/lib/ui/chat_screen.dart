@@ -64,13 +64,40 @@ class _ChatScreenState extends State<ChatScreen>
   Future<void> _loadPersistedChats() async {
     final core = widget.replies as CoreReplies?;
     if (core == null) return;
-    // Load conversations from persistent storage
-    final convs = listConversations(core.core, 'default_user');
-    for (final conv in convs) {
-      final id = conv['id'] as String?;
-      final title = conv['title'] as String?;
-      if (id == null) continue;
-      // Persisted conversations are loaded into the chat store
+
+    try {
+      final convs = listConversations(core.core, 'default_user');
+      final chats = <Chat>[];
+      for (final conv in convs) {
+        final id = conv['id'] as String?;
+        if (id == null) continue;
+
+        final chatId = int.tryParse(id);
+        if (chatId == null) continue;
+
+        // Load messages for this conversation
+        final msgs = loadMessages(core.core, id);
+        final messages = <ChatMessage>[];
+        for (final m in msgs) {
+          final role = m['role'] as String?;
+          final content = m['content'] as String?;
+          if (role == null || content == null) continue;
+          messages.add(ChatMessage(
+            fromUser: role == 'user',
+            text: content,
+          ));
+        }
+
+        final chat = Chat(chatId);
+        chat.messages.addAll(messages);
+        chats.add(chat);
+      }
+
+      // Replace the initial empty chat with persisted conversations,
+      // or keep a single empty chat if none exist.
+      _store.replaceChats(chats);
+    } catch (_) {
+      // Database errors should not crash the app; fall back to in-memory chats.
     }
   }
 
@@ -204,7 +231,32 @@ class _ChatScreenState extends State<ChatScreen>
   void _openChat(int id) {
     setState(() => _store.open(id));
     _syncHero();
-    _persistChat();
+    _loadMessagesForChat(id);
+  }
+
+  Future<void> _loadMessagesForChat(int id) async {
+    final core = widget.replies as CoreReplies?;
+    if (core == null) return;
+
+    try {
+      final msgs = loadMessages(core.core, id.toString());
+      final messages = <ChatMessage>[];
+      for (final m in msgs) {
+        final role = m['role'] as String?;
+        final content = m['content'] as String?;
+        if (role == null || content == null) continue;
+        messages.add(ChatMessage(
+          fromUser: role == 'user',
+          text: content,
+        ));
+      }
+      if (!mounted) return;
+      setState(() {
+        _store.loadMessages(id, messages);
+      });
+    } catch (_) {
+      // Database errors should not crash the app.
+    }
   }
 
   void _showProfile() {
